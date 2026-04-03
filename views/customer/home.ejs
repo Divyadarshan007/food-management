@@ -1,0 +1,254 @@
+<%- include('../partials/header') %>
+
+<div class="container py-5 enter-up">
+
+  <!-- Hero -->
+  <div class="text-center mb-5" style="padding-top: 20px;">
+    <p style="color: var(--gold); font-weight: 600; text-transform: uppercase; letter-spacing: 3px; font-size: 0.78rem; margin-bottom: 10px;">
+      &#9670; Curated for you &#9670;
+    </p>
+    <h1 style="font-size: 2.8rem; font-weight: 800; margin-bottom: 8px;">Our Menu</h1>
+    <div class="gold-divider mx-auto"></div>
+    <p style="color: var(--text-muted); max-width: 440px; margin: 16px auto 0; font-size: 0.95rem; line-height: 1.6;">
+      From sizzling starters to indulgent desserts &mdash; handcrafted with the finest ingredients.
+    </p>
+  </div>
+
+  <!-- Menu Categories -->
+  <% const catStyles = {
+    'Starter':     { icon: 'bi-fire', accent: '#D4763C' },
+    'Main Course': { icon: 'bi-egg-fried', accent: '#722F37' },
+    'Dessert':     { icon: 'bi-cake2', accent: '#9A7B2E' },
+    'Beverage':    { icon: 'bi-cup-straw', accent: '#2E7D5E' }
+  }; %>
+  <% const categoryOrder = ['Starter', 'Main Course', 'Dessert', 'Beverage']; %>
+
+  <% categoryOrder.forEach(cat => { %>
+    <% if (grouped[cat] && grouped[cat].length > 0) { %>
+      <% const style = catStyles[cat] || { icon: 'bi-circle', accent: '#722F37' }; %>
+
+      <div style="margin-bottom: 56px;">
+        <!-- Category Header -->
+        <div class="d-flex align-items-center gap-3 mb-4">
+          <div style="width: 40px; height: 40px; background: <%= style.accent %>12; color: <%= style.accent %>; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">
+            <i class="bi <%= style.icon %>"></i>
+          </div>
+          <div>
+            <h2 style="font-size: 1.4rem; margin: 0;"><%= cat %></h2>
+          </div>
+          <div style="flex: 1; height: 1px; background: var(--border-soft); margin-left: 12px;"></div>
+          <span style="color: var(--text-muted); font-size: 0.82rem; font-weight: 500;"><%= grouped[cat].length %> items</span>
+        </div>
+
+        <!-- Item Cards -->
+        <div class="row g-4">
+          <% grouped[cat].forEach(item => { %>
+            <div class="col-sm-6 col-lg-4 col-xl-3">
+              <div class="warm-card h-100" id="item-card-<%= item._id %>" style="padding: 24px;">
+                <div style="display: flex; flex-direction: column; height: 100%;">
+                  <!-- Price Tag -->
+                  <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h5 style="font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1.05rem; margin: 0; flex: 1;"><%= item.name %></h5>
+                    <span class="mono" style="font-weight: 700; font-size: 1.05rem; color: var(--wine); white-space: nowrap; margin-left: 10px;">
+                      &#8377;<%= item.price.toFixed(0) %>
+                    </span>
+                  </div>
+
+                  <% if (item.description) { %>
+                    <p style="color: var(--text-muted); font-size: 0.85rem; line-height: 1.5; flex: 1; margin-bottom: 18px;"><%= item.description %></p>
+                  <% } else { %>
+                    <div style="flex: 1;"></div>
+                  <% } %>
+
+                  <button type="button" class="btn-wine w-100 add-to-cart-btn"
+                          data-id="<%= item._id %>"
+                          data-name="<%= item.name %>"
+                          data-price="<%= item.price %>"
+                          style="padding: 10px; font-size: 0.85rem;">
+                    <i class="bi bi-plus me-1"></i> Add to Order
+                  </button>
+                </div>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+    <% } %>
+  <% }) %>
+</div>
+
+<!-- Floating Cart -->
+<div id="cart-panel" style="
+  position: fixed; bottom: 24px; right: 24px; width: 390px; max-height: 72vh;
+  background: #fff; border: 1px solid var(--border-soft); border-radius: 18px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.12); z-index: 1050; display: none; overflow: hidden;
+">
+  <div style="padding: 28px;">
+    <!-- Cart Header -->
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <h4 style="font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1.15rem; margin: 0;">
+        Your Order
+      </h4>
+      <button type="button" onclick="toggleCart()" style="background: var(--cream); border: none; width: 32px; height: 32px; border-radius: 8px; cursor: pointer; color: var(--charcoal); font-size: 1rem;">
+        &times;
+      </button>
+    </div>
+    <div class="gold-divider" style="margin-bottom: 16px;"></div>
+
+    <div id="cart-items" style="max-height: 38vh; overflow-y: auto;"></div>
+
+    <div id="cart-empty" class="text-center py-4" style="color: var(--text-muted);">
+      <i class="bi bi-bag" style="font-size: 2rem; opacity: 0.2;"></i>
+      <p style="margin: 10px 0 0; font-size: 0.88rem;">Your order is empty</p>
+    </div>
+
+    <div id="cart-footer" style="display: none; padding-top: 16px; border-top: 1px solid var(--border-soft); margin-top: 12px;">
+      <div style="margin-bottom: 14px;">
+        <label class="form-label-warm">Special Instructions</label>
+        <input type="text" class="warm-input" id="orderNote" placeholder="Any allergies or preferences?" style="padding: 10px 14px; font-size: 0.88rem;">
+      </div>
+      <div class="d-flex justify-content-between align-items-center" style="margin-bottom: 16px;">
+        <span style="font-weight: 600; font-size: 0.95rem;">Total</span>
+        <span id="cart-total" class="mono" style="font-weight: 800; font-size: 1.3rem; color: var(--wine);">&#8377;0</span>
+      </div>
+      <button type="button" class="btn-wine w-100" onclick="submitOrder()" style="padding: 14px; font-size: 0.95rem;">
+        Place Order <i class="bi bi-arrow-right ms-1"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Cart Toggle Button -->
+<button id="cart-toggle-btn" type="button" onclick="toggleCart()" style="
+  position: fixed; bottom: 28px; right: 28px;
+  width: 60px; height: 60px; border-radius: 50%;
+  background: var(--wine); color: #fff; border: none;
+  font-size: 1.4rem; z-index: 1049; cursor: pointer;
+  box-shadow: 0 8px 30px rgba(114, 47, 55, 0.35);
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.3s, box-shadow 0.3s;
+" onmouseover="this.style.transform='scale(1.08)'" onmouseout="this.style.transform='scale(1)'">
+  <i class="bi bi-bag-fill"></i>
+  <span id="cart-badge" style="
+    position: absolute; top: -4px; right: -4px;
+    background: var(--gold); color: #fff;
+    font-size: 0.7rem; font-weight: 700;
+    width: 22px; height: 22px; border-radius: 50%;
+    display: none; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+  ">0</span>
+</button>
+
+<!-- Hidden Order Form -->
+<form id="order-form" action="/orders" method="POST" style="display: none;">
+  <input type="hidden" name="note" id="form-note">
+  <div id="form-items"></div>
+</form>
+
+<script>
+  let cart = {};
+
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('.add-to-cart-btn');
+    if (btn) {
+      addToCart(btn.dataset.id, btn.dataset.name, parseFloat(btn.dataset.price));
+    }
+  });
+
+  function addToCart(id, name, price) {
+    if (cart[id]) {
+      cart[id].quantity++;
+    } else {
+      cart[id] = { id, name, price, quantity: 1 };
+    }
+    updateCartUI();
+    showCartPanel();
+
+    const card = document.getElementById('item-card-' + id);
+    if (card) {
+      card.style.transform = 'scale(0.97)';
+      setTimeout(() => { card.style.transform = ''; }, 150);
+    }
+  }
+
+  function changeQuantity(id, delta) {
+    if (cart[id]) {
+      cart[id].quantity += delta;
+      if (cart[id].quantity <= 0) delete cart[id];
+    }
+    updateCartUI();
+  }
+
+  function updateCartUI() {
+    const itemsContainer = document.getElementById('cart-items');
+    const emptyMsg = document.getElementById('cart-empty');
+    const footer = document.getElementById('cart-footer');
+    const totalEl = document.getElementById('cart-total');
+    const badge = document.getElementById('cart-badge');
+    const keys = Object.keys(cart);
+
+    const totalQty = keys.reduce((s, k) => s + cart[k].quantity, 0);
+    badge.style.display = totalQty > 0 ? 'flex' : 'none';
+    badge.textContent = totalQty;
+
+    if (keys.length === 0) {
+      itemsContainer.innerHTML = '';
+      emptyMsg.style.display = '';
+      footer.style.display = 'none';
+      return;
+    }
+
+    emptyMsg.style.display = 'none';
+    footer.style.display = '';
+
+    let html = '';
+    let total = 0;
+
+    keys.forEach(k => {
+      const item = cart[k];
+      const sub = item.price * item.quantity;
+      total += sub;
+      html += '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0ebe3;">'
+        + '<div style="flex:1"><div style="font-weight:600;font-size:0.92rem;">' + item.name + '</div>'
+        + '<div style="color:#8A8578;font-size:0.78rem;">&#8377;' + item.price + ' each</div></div>'
+        + '<div style="display:flex;align-items:center;gap:8px;">'
+        + '<button type="button" onclick="changeQuantity(\'' + k + '\',-1)" style="width:28px;height:28px;border-radius:6px;border:1px solid #E8E2D8;background:#FAF7F2;cursor:pointer;font-size:0.9rem;color:#2C2C2C;">&minus;</button>'
+        + '<span style="font-weight:700;min-width:20px;text-align:center;">' + item.quantity + '</span>'
+        + '<button type="button" onclick="changeQuantity(\'' + k + '\',1)" style="width:28px;height:28px;border-radius:6px;border:1px solid #E8E2D8;background:#FAF7F2;cursor:pointer;font-size:0.9rem;color:#2C2C2C;">+</button>'
+        + '<span style="font-family:JetBrains Mono,monospace;font-weight:700;min-width:55px;text-align:right;color:#722F37;">&#8377;' + sub.toFixed(0) + '</span>'
+        + '</div></div>';
+    });
+
+    itemsContainer.innerHTML = html;
+    totalEl.innerHTML = '&#8377;' + total.toFixed(0);
+  }
+
+  function toggleCart() {
+    const panel = document.getElementById('cart-panel');
+    const btn = document.getElementById('cart-toggle-btn');
+    if (panel.style.display === 'none') { panel.style.display = ''; btn.style.display = 'none'; }
+    else { panel.style.display = 'none'; btn.style.display = 'flex'; }
+  }
+
+  function showCartPanel() {
+    document.getElementById('cart-panel').style.display = '';
+    document.getElementById('cart-toggle-btn').style.display = 'none';
+  }
+
+  function submitOrder() {
+    const keys = Object.keys(cart);
+    if (keys.length === 0) { alert('Your order is empty!'); return; }
+    const formItems = document.getElementById('form-items');
+    document.getElementById('form-note').value = document.getElementById('orderNote').value || '';
+    formItems.innerHTML = '';
+    keys.forEach((k, i) => {
+      formItems.innerHTML += '<input type="hidden" name="items[' + i + '][menuItemId]" value="' + cart[k].id + '">'
+        + '<input type="hidden" name="items[' + i + '][quantity]" value="' + cart[k].quantity + '">';
+    });
+    document.getElementById('order-form').submit();
+  }
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
